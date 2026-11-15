@@ -6,8 +6,11 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.atlas.bank.account.exception.AccountNotFoundException;
 import com.atlas.bank.account.model.Account;
 import com.atlas.bank.account.repository.AccountRepository;
+import com.atlas.bank.transaction.exception.AccountNotActiveException;
+import com.atlas.bank.transaction.exception.InsufficientFoundsException;
 import com.atlas.bank.transaction.model.Transaction;
 import com.atlas.bank.transaction.repository.TransactionRepository;
 import com.atlas.bank.transaction.service.fee.FeeCalculator;
@@ -30,20 +33,20 @@ public class TransferService implements ITransferService {
 
         //Buscar cuentes; 
         Account from = accountRepository.findById(fromId)
-                .orElseThrow(() -> new RuntimeException("Cuenta origen no encontrada"));
+                .orElseThrow(() -> new AccountNotFoundException(fromId));
         Account to = accountRepository.findById(toId)
-                .orElseThrow(() -> new RuntimeException("Cuenta destino no encontrada"));
+                .orElseThrow(() -> new AccountNotFoundException(toId));
 
         //Validar que la cuenta este activa 
         if (!"ACTIVE".equals(from.getStatus())) {
-            throw new RuntimeException("La cuenta origen no está activa");
+            throw new AccountNotActiveException(fromId, from.getStatus());
         }
         if (!"ACTIVE".equals(to.getStatus())) {
-            throw new RuntimeException("La cuenta destino no está activa");
+            throw new AccountNotActiveException(toId, to.getStatus());
         }
         //Validar los fondos 
         if (from.getBalance().compareTo(amount) < 0) {
-            throw new RuntimeException("Fondos insuficientes");
+            throw new InsufficientFoundsException(fromId, from.getBalance(), amount);
         }
         //Calcular comisiones 
         BigDecimal fee = feeCalculators.stream()

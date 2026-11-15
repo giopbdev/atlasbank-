@@ -11,18 +11,23 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 
 @Entity
 @Table (name = "tbl_account")
-@Data
+@Getter @Setter
 @NoArgsConstructor
-@AllArgsConstructor 
+@AllArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true) 
 public class Account {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
     private String accountNumber;
     private String ownerName;

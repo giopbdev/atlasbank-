@@ -1,0 +1,121 @@
+MANUAL PASO A PASO: USO DE MAPSTRUCT CON GRADLE
+
+Este manual explica cómo configurar y utilizar MapStruct en el proyecto
+Atlas Bank. El proyecto ya incluye MapStruct en build.gradle y contiene
+ejemplos en los mappers de cuentas y transacciones.
+
+1. CONFIGURAR GRADLE
+
+En el archivo build.gradle, declara MapStruct como dependencia y agrega su
+procesador de anotaciones. El procesador genera las implementaciones de los
+mappers durante la compilación.
+
+dependencies {
+    implementation 'org.mapstruct:mapstruct:1.6.3'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+}
+
+Si el proyecto utiliza Lombok, agrega también su procesador y el enlace con
+MapStruct para que ambos procesadores puedan trabajar correctamente:
+
+dependencies {
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+}
+
+Para procesar los mappers durante la compilación de pruebas, incluye las
+configuraciones de test:
+
+dependencies {
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+    testAnnotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+}
+
+El proyecto ya tiene estas dependencias configuradas en build.gradle.
+Conserva una sola declaración de cada dependencia.
+
+2. DEFINIR LOS DTO
+
+Crea clases para representar los datos que entran y salen de la API. Por
+ejemplo, CreateAccountRequest representa los datos de entrada y
+AccountResponse representa la respuesta.
+
+Mantener los DTO separados de las entidades permite controlar qué información
+se recibe y se expone sin devolver directamente el modelo de persistencia.
+
+3. CREAR LA INTERFAZ MAPPER
+
+Crea una interfaz Java y anótala con @Mapper. Usa
+componentModel = "spring" para que la implementación generada sea un
+componente administrado por Spring:
+
+@Mapper(componentModel = "spring")
+public interface AccountMapper {
+    Account toEntity(CreateAccountRequest request);
+    AccountResponse toResponse(Account account);
+}
+
+MapStruct genera automáticamente las asignaciones cuando los nombres y los
+tipos de las propiedades coinciden.
+
+4. CONFIGURAR ASIGNACIONES ESPECIALES
+
+Al crear una entidad, puede que ciertos campos deban ser asignados por la
+aplicación o la base de datos. Usa @Mapping para excluirlos:
+
+@Mapper(componentModel = "spring")
+public interface AccountMapper {
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "status", ignore = true)
+    @Mapping(target = "createAt", ignore = true)
+    Account toEntity(CreateAccountRequest request);
+
+    AccountResponse toResponse(Account account);
+}
+
+Si una propiedad tiene nombres diferentes en el origen y en el destino,
+indícalos explícitamente:
+
+@Mapping(source = "sourceAccountId", target = "accountId")
+
+5. INYECTAR Y UTILIZAR EL MAPPER
+
+Inyecta la interfaz mapper en un servicio o controlador. Como se configuró
+componentModel = "spring", Spring proporciona la implementación generada.
+
+Ejemplo de conversión de una entidad a DTO:
+
+return ResponseEntity.ok(transactionMapper.toResponse(transaction));
+
+Para convertir una lista:
+
+transactions.stream()
+    .map(transactionMapper::toResponse)
+    .toList();
+
+El controlador TransactionController ya utiliza TransactionMapper para
+convertir transacciones a TransactionResponse.
+
+6. COMPILAR Y VERIFICAR LA GENERACIÓN
+
+Desde la raíz del proyecto, ejecuta:
+
+./gradlew clean compileJava
+
+Gradle procesa las anotaciones y crea la implementación del mapper bajo el
+directorio build/generated/sources/annotationProcessor. No edites ese archivo
+generado manualmente; realiza los cambios en la interfaz mapper y vuelve a
+compilar.
+
+7. EJECUTAR LAS PRUEBAS
+
+Ejecuta las pruebas del proyecto con:
+
+./gradlew test
+
+Verifica que los campos se asignen como se espera y que los campos ignorados
+no sean sobrescritos al crear entidades.
