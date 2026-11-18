@@ -3,11 +3,13 @@ package com.atlas.bank.transaction.model;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
@@ -15,6 +17,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
+@Table(name = "tbl_transaction")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -24,12 +27,26 @@ public class Transaction {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    
+    @Column(nullable = false , length = 20)
     private String type; // DEPOSIT, WITHDRAWAL, TRANSFER
+    
+    @Column(name = "source_account_id",  nullable = false)
     private Long sourceAccountId;
+    
+    @Column(name="target_account_id", nullable = false)
     private Long targetAccountId;
+
+    @Column(nullable = false)
     private BigDecimal amount;
+
+    @Column(nullable = false)
     private BigDecimal fee;
+
+    @Column(nullable = false, length = 20)
     private String status; // PENDING, EXECUTED, REJECTED
+    
+    @Column(name = "create_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
     
     @PrePersist
