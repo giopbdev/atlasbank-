@@ -1,10 +1,9 @@
 package com.atlas.bank.transaction.service;
 
-import java.util.List;
-
 import com.atlas.bank.transaction.model.Transaction;
+import java.util.List;
 
 public interface ITransactionQueryService {
 
-    List<Transaction> getByAccountId(Long accountId);
+  List<Transaction> getByAccountId(Long accountId);
 }

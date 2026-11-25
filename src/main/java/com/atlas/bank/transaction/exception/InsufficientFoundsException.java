@@ -4,14 +4,11 @@ import java.math.BigDecimal;
 
 public class InsufficientFoundsException extends RuntimeException {
 
-    public InsufficientFoundsException(
-            Long accountId,
-            BigDecimal balance,
-            BigDecimal amount) {
+  public InsufficientFoundsException(Long accountId, BigDecimal balance, BigDecimal amount) {
 
-        super(String.format(
-                "La cuenta %d tiene un saldo de %s y se intentó transferir %s",
-                accountId, balance, amount));
-    }
-
+    super(
+        String.format(
+            "La cuenta %d tiene un saldo de %s y se intentó transferir %s",
+            accountId, balance, amount));
+  }
 }

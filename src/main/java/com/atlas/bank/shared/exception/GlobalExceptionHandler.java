@@ -1,9 +1,12 @@
 package com.atlas.bank.shared.exception;
 
+import com.atlas.bank.account.exception.AccountNotFoundException;
+import com.atlas.bank.transaction.exception.AccountNotActiveException;
+import com.atlas.bank.transaction.exception.InsufficientFoundsException;
+import com.atlas.bank.transaction.service.exception.FraudCheckException;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
@@ -11,76 +14,72 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import com.atlas.bank.account.exception.AccountNotFoundException;
-import com.atlas.bank.transaction.exception.AccountNotActiveException;
-import com.atlas.bank.transaction.exception.InsufficientFoundsException;
-
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(AccountNotFoundException.class)
-    public ProblemDetail handleAccountNotFound(AccountNotFoundException ex) {
+  @ExceptionHandler(AccountNotFoundException.class)
+  public ProblemDetail handleAccountNotFound(AccountNotFoundException ex) {
 
-        var problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND, ex.getMessage());
+    var problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
 
-        problem.setTitle("Cuenta no encontrada");
-        return problem;
-    }
-    
+    problem.setTitle("Cuenta no encontrada");
+    return problem;
+  }
 
-    @ExceptionHandler(InsufficientFoundsException.class)
-    public ProblemDetail handleInsufficientFoundsException(InsufficientFoundsException ex) {
+  @ExceptionHandler(InsufficientFoundsException.class)
+  public ProblemDetail handleInsufficientFoundsException(InsufficientFoundsException ex) {
 
-        var problem = ProblemDetail.forStatusAndDetail(
-                HttpStatusCode.valueOf(422), ex.getMessage());
+    var problem = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(422), ex.getMessage());
 
-        problem.setTitle("Fondos insuficientes!");
-        return problem;
-    }
-    
-    @ExceptionHandler(AccountNotActiveException.class)
-    public ProblemDetail hadleAccountNotActiveException(AccountNotActiveException ex) {
+    problem.setTitle("Fondos insuficientes!");
+    return problem;
+  }
 
-        var problem = ProblemDetail.forStatusAndDetail(
-                HttpStatusCode.valueOf(422), ex.getMessage());
+  @ExceptionHandler(AccountNotActiveException.class)
+  public ProblemDetail hadleAccountNotActiveException(AccountNotActiveException ex) {
 
-        problem.setTitle("Cuenta no activa!");
-        return problem;
-    }
-    
-    @ExceptionHandler(Exception.class)
-    public ProblemDetail handleGeneral(Exception ex) {
+    var problem = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(422), ex.getMessage());
 
-        var problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.INTERNAL_SERVER_ERROR, "Error del servicio!");
+    problem.setTitle("Cuenta no activa!");
+    return problem;
+  }
 
-        problem.setTitle("Error Validacion!");
-        return problem;
-    }
+  @ExceptionHandler(Exception.class)
+  public ProblemDetail handleGeneral(Exception ex) {
 
+    var problem =
+        ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Error del servicio!");
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail handleGeneral(MethodArgumentNotValidException ex) {
+    problem.setTitle("Error Validacion!");
+    return problem;
+  }
 
-        var problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problem.setTitle("Error de validacion!");
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ProblemDetail handleGeneral(MethodArgumentNotValidException ex) {
 
-        List<String> errors = new ArrayList<>(); 
-        
-        ex.getBindingResult()
-        .getFieldErrors()
-                .stream()
-        .forEach(e ->  errors.add(e.getField() + ":" + e.getDefaultMessage())); 
-        
-        ex.getBindingResult()
-        .getGlobalErrors()
-        .forEach(e -> errors.add( e.getDefaultMessage()));
+    var problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+    problem.setTitle("Error de validacion!");
 
-        problem.setProperty("errors",   errors);
+    List<String> errors = new ArrayList<>();
 
-        return problem;
-    }
-    
+    ex.getBindingResult().getFieldErrors().stream()
+        .forEach(e -> errors.add(e.getField() + ":" + e.getDefaultMessage()));
 
+    ex.getBindingResult().getGlobalErrors().forEach(e -> errors.add(e.getDefaultMessage()));
+
+    problem.setProperty("errors", errors);
+
+    return problem;
+  }
+
+  @ExceptionHandler(FraudCheckException.class)
+  public ProblemDetail handleFraudException(FraudCheckException ex) {
+
+    var problem = ProblemDetail.forStatusAndDetail(
+        HttpStatusCode.valueOf(422),
+        ex.getMessage());
+
+    problem.setTitle("Operacion bloqueda por fraude!");
+    return problem;
+  }
 }

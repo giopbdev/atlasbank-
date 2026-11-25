@@ -6,8 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class AtlasBankApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(AtlasBankApplication.class, args);
-	}
-
+  public static void main(String[] args) {
+    SpringApplication.run(AtlasBankApplication.class, args);
+  }
 }
