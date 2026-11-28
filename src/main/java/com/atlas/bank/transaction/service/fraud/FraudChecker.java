@@ -4,5 +4,5 @@ import java.math.BigDecimal;
 
 public interface FraudChecker {
 
-    FraudCheckResult check(Long accoundId, BigDecimal amount); 
+  FraudCheckResult check(Long accoundId, BigDecimal amount);
 }

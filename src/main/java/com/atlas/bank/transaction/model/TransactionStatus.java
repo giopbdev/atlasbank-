@@ -5,5 +5,5 @@ public enum TransactionStatus {
   VALIDATED,
   EXECUTED,
   REJECTED,
-  REVERSED, 
+  REVERSED,
 }

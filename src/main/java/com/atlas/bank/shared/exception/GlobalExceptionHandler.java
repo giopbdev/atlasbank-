@@ -4,7 +4,6 @@ import com.atlas.bank.account.exception.AccountNotFoundException;
 import com.atlas.bank.transaction.exception.AccountNotActiveException;
 import com.atlas.bank.transaction.exception.InsufficientFoundsException;
 import com.atlas.bank.transaction.service.exception.FraudCheckException;
-
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -75,9 +74,7 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(FraudCheckException.class)
   public ProblemDetail handleFraudException(FraudCheckException ex) {
 
-    var problem = ProblemDetail.forStatusAndDetail(
-        HttpStatusCode.valueOf(422),
-        ex.getMessage());
+    var problem = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(422), ex.getMessage());
 
     problem.setTitle("Operacion bloqueda por fraude!");
     return problem;

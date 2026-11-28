@@ -2,17 +2,15 @@ package com.atlas.bank.transaction.service.transfer;
 
 import com.atlas.bank.account.exception.AccountNotFoundException;
 import com.atlas.bank.account.model.Account;
-import com.atlas.bank.account.repository.AccountRepository;
+import com.atlas.bank.account.repository.DomainAccountRepository;
 import com.atlas.bank.transaction.model.Transaction;
 import com.atlas.bank.transaction.repository.TransactionRepository;
-import com.atlas.bank.transaction.service.event.TransactionExecutedEvent;
+import com.atlas.bank.transaction.service.domain.TransferDomainService;
 import com.atlas.bank.transaction.service.factory.TransactionFactory;
 import com.atlas.bank.transaction.service.fee.FeeCalculator;
 import com.atlas.bank.transaction.validation.chain.TransferValidator;
-
 import java.math.BigDecimal;
 import java.util.List;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,26 +18,23 @@ import org.springframework.transaction.annotation.Transactional;
 public class TransferService extends TransactionProcesor<TransferContext>
     implements ITransferService {
 
-  private final AccountRepository accountRepository;
+  private final DomainAccountRepository accountRepository;
   // Patron Strategy
   private final List<FeeCalculator> feeCalculators;
-  private final ApplicationEventPublisher eventPublisher;
   private final List<TransferValidator> validators;
-
-
+  private final TransferDomainService transferDomainService;
 
   public TransferService(
       TransactionRepository transactionRepository,
-      AccountRepository accountRepository,
+      DomainAccountRepository accountRepository,
       List<FeeCalculator> feeCalculators,
-      ApplicationEventPublisher eventPublisher,
-      List<TransferValidator> validators) {
-
+      List<TransferValidator> validators,
+      TransferDomainService transferDomainService) {
     super(transactionRepository);
     this.accountRepository = accountRepository;
     this.feeCalculators = feeCalculators;
-    this.eventPublisher = eventPublisher;
     this.validators = validators;
+    this.transferDomainService = transferDomainService;
   }
 
   @Override
@@ -47,29 +42,19 @@ public class TransferService extends TransactionProcesor<TransferContext>
   public Transaction execute(Long fromId, Long toId, BigDecimal amount) {
 
     // Buscar cuentes;
-    Account from = accountRepository.findById(fromId)
-              .orElseThrow(() -> new AccountNotFoundException(fromId));
-    Account to = accountRepository.findById(toId)
-              .orElseThrow(() -> new AccountNotFoundException(toId));
+    Account from =
+        accountRepository.findById(fromId).orElseThrow(() -> new AccountNotFoundException(fromId));
+    Account to =
+        accountRepository.findById(toId).orElseThrow(() -> new AccountNotFoundException(toId));
 
-    // Ejecutar
+    // Ejecutar el template method -> valida, calcula comision (fee), ejecutar, guardar comision
     Transaction transaction = process(new TransferContext(from, to, amount));
 
-    transaction.advanceTo(transaction.getState().validate());
-    transaction.advanceTo(transaction.getState().execute());
+    // Avanzar el estado de la transaccion
+    transaction.executeTransfer();
     transactionRepository.save(transaction);
 
-    System.out.println("Publish! ");
-    eventPublisher.publishEvent(
-        new TransactionExecutedEvent(
-            transaction.getId(),
-            transaction.getType().name(),
-            transaction.getSourceAccountId(),
-            transaction.getTargetAccountId(),
-            transaction.getAmount(),
-            transaction.getFee()));
-
-    return transaction; 
+    return transaction;
   }
 
   @Override
@@ -79,8 +64,6 @@ public class TransferService extends TransactionProcesor<TransferContext>
     // Validar los fondos
     // Validar fraude
     validators.forEach(validator -> validator.validate(context));
-
-
   }
 
   @Override
@@ -103,9 +86,7 @@ public class TransferService extends TransactionProcesor<TransferContext>
   @Override
   protected void execute(TransferContext context, BigDecimal fee) {
 
-    // Actualizacion de saldos
-    context.from().setBalance(context.from().getBalance().subtract(context.amount()).subtract(fee));
-    context.to().setBalance(context.to().getBalance().add(context.amount()));
+    transferDomainService.transfer(context.from(), context.to(), context.amount(), fee);
     accountRepository.save(context.from());
     accountRepository.save(context.to());
   }

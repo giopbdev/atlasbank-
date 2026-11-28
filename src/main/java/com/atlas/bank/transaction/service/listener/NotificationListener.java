@@ -13,7 +13,7 @@ public class NotificationListener {
   public void onTrasactionExecuted(TransactionExecutedEvent event) {
 
     log.info(
-        "Enviando comprobannt3e de {} por ${} -Trasacccion #{}",
+        "Enviando comprobannte de {} por ${} - Trasacccion #{}",
         event.type(),
         event.amount(),
         event.transactionId());
