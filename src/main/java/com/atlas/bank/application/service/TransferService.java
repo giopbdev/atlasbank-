@@ -1,5 +1,6 @@
 package com.atlas.bank.application.service;
 
+import com.atlas.bank.application.command.TransferMoneyCommand;
 import com.atlas.bank.application.port.in.TransferManyUseCase;
 import com.atlas.bank.application.port.out.AccountRepositoryPort;
 import com.atlas.bank.application.port.out.TransactionRepositoryPort;
@@ -40,17 +41,17 @@ public class TransferService extends TransactionProcesor<TransferContext>
 
   @Override
   @Transactional
-  public Transaction tranfer(Long fromId, Long toId, BigDecimal amount) {
+  public Transaction tranfer(TransferMoneyCommand command) {
 
     // Buscar cuentes;
-    Account from =
-        accountRepository.findById(fromId).orElseThrow(() -> new AccountNotFoundException(fromId));
-    Account to =
-        accountRepository.findById(toId).orElseThrow(() -> new AccountNotFoundException(toId));
+    Account from = accountRepository.findById(command.fromId())
+                     .orElseThrow(() -> new AccountNotFoundException(command.fromId()));
+    Account to = accountRepository.findById(command.toId())
+                     .orElseThrow(() -> new AccountNotFoundException(command.toId()));
 
     // Ejecutar el template method -> valida, calcula comision (fee), ejecutar,
     // guardar comision
-    Transaction transaction = process(new TransferContext(from, to, amount));
+    Transaction transaction = process(new TransferContext(from, to, command.amount()));
 
     // Avanzar el estado de la transaccion
     transaction.executeTransfer();

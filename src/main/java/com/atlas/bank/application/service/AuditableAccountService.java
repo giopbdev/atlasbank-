@@ -1,5 +1,6 @@
 package com.atlas.bank.application.service;
 
+import com.atlas.bank.application.command.CreateAccountCommad;
 import com.atlas.bank.application.port.in.CreateAccountUseCase;
 import com.atlas.bank.application.port.in.GetAccountUseCase;
 import com.atlas.bank.application.port.in.ListAccountUseCase;
@@ -29,13 +30,13 @@ public class AuditableAccountService
   }
 
   @Override
-  public Account create(Account account) {
+  public Account create(CreateAccountCommad command) {
 
     log.info(
         "Creando cuenta - numero {}, titular {}",
-        account.getAccountNumber(),
-        account.getOwnerName());
-    var created = createAccountUseCase.create(account);
+        command.accountNumber(),
+        command.ownerName());
+    var created = createAccountUseCase.create(command);
     log.info("Creada cuenta exitosamente - ID: {}", created.getId());
 
     return created;

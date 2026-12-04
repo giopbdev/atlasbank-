@@ -1,7 +1,10 @@
 package com.atlas.bank.infraestructure.adapter.in.rest;
 
+import com.atlas.bank.application.command.TransferMoneyCommand;
 import com.atlas.bank.application.port.in.GetTransactionByAccountUseCase;
 import com.atlas.bank.application.port.in.TransferManyUseCase;
+import com.atlas.bank.application.query.GetAccountStatementQuery;
+import com.atlas.bank.application.query.TransactionReadModel;
 import com.atlas.bank.infraestructure.adapter.in.rest.dto.TransactionMapper;
 import com.atlas.bank.infraestructure.adapter.in.rest.dto.TransactionResponse;
 import com.atlas.bank.infraestructure.adapter.in.rest.dto.TransferRequest;
@@ -37,18 +40,27 @@ public class TransactionController {
   @PostMapping("/tranfer")
   public ResponseEntity<TransactionResponse> transfer(@Valid @RequestBody TransferRequest request) {
 
+    var command = TransferMoneyCommand.builder()
+                                .toId(request.getToAccountId())
+                                .fromId(request.getFromAccountId())
+                                .amount(request.getAmount())
+                                .build();
     var transaction =
-        transferMoneyUseCase.tranfer(
-            request.getFromAccountId(), request.getToAccountId(), request.getAmount());
+        transferMoneyUseCase.tranfer(command);
 
     return ResponseEntity.ok(transactionMapper.toResponse(transaction));
   }
 
   @GetMapping("/{id}/transactions")
-  public ResponseEntity<List<TransactionResponse>> getTransactions(@PathVariable("{id}") Long id) {
-    return ResponseEntity.ok(
-        this.getTransactionByAccountUseCase.getByAccountId(id).stream()
-            .map(transactionMapper::toResponse)
-            .toList());
+  public ResponseEntity<List<TransactionReadModel>> getTransactions(@PathVariable("{id}") Long id) {
+
+    var query =GetAccountStatementQuery.builder()
+            .accountId(id)
+            .build();
+            
+    var response = this.getTransactionByAccountUseCase.getByAccountId(query)
+            .stream()
+            .toList();
+    return ResponseEntity.ok(response);
   }
 }

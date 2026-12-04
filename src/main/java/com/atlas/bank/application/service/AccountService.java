@@ -1,11 +1,15 @@
 package com.atlas.bank.application.service;
 
+import com.atlas.bank.application.command.CreateAccountCommad;
 import com.atlas.bank.application.port.in.CreateAccountUseCase;
 import com.atlas.bank.application.port.in.GetAccountUseCase;
 import com.atlas.bank.application.port.in.ListAccountUseCase;
 import com.atlas.bank.application.port.out.AccountRepositoryPort;
 import com.atlas.bank.domain.exception.AccountNotFoundException;
 import com.atlas.bank.domain.model.account.Account;
+import com.atlas.bank.domain.model.shared.Currency;
+import com.atlas.bank.domain.model.shared.Email;
+import com.atlas.bank.domain.model.shared.MoneyD;
 import com.atlas.bank.domain.model.shared.annotations.LogExecution;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +25,15 @@ public class AccountService implements CreateAccountUseCase, ListAccountUseCase,
 
   @Override
   @Transactional
-  public Account create(Account account) {
+  public Account create(CreateAccountCommad commad) {
+    
+    var account = Account.builder()
+      .accountNumber(commad.accountNumber())
+      .ownerName(commad.ownerName())
+      .email(Email.of(commad.email()))
+      .type(commad.type())
+      .balance(MoneyD.of(commad.balance(), Currency.COP))
+      .build();
 
     return this.accountRepository.save(account);
   }
