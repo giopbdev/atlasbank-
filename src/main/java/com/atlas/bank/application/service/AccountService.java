@@ -9,7 +9,7 @@ import com.atlas.bank.domain.exception.AccountNotFoundException;
 import com.atlas.bank.domain.model.account.Account;
 import com.atlas.bank.domain.model.shared.Currency;
 import com.atlas.bank.domain.model.shared.Email;
-import com.atlas.bank.domain.model.shared.MoneyD;
+import com.atlas.bank.domain.model.shared.Money;
 import com.atlas.bank.domain.model.shared.annotations.LogExecution;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -21,32 +21,32 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AccountService implements CreateAccountUseCase, ListAccountUseCase, GetAccountUseCase {
 
-  private final AccountRepositoryPort accountRepository;
+    private final AccountRepositoryPort accountRepository;
 
-  @Override
-  @Transactional
-  public Account create(CreateAccountCommad commad) {
-    
-    var account = Account.builder()
-      .accountNumber(commad.accountNumber())
-      .ownerName(commad.ownerName())
-      .email(Email.of(commad.email()))
-      .type(commad.type())
-      .balance(MoneyD.of(commad.balance(), Currency.COP))
-      .build();
+    @Override
+    @Transactional
+    public Account create(CreateAccountCommad commad) {
 
-    return this.accountRepository.save(account);
-  }
+        var account = Account.builder()
+                .accountNumber(commad.accountNumber())
+                .ownerName(commad.ownerName())
+                .email(Email.of(commad.email()))
+                .type(commad.type())
+                .balance(Money.of(commad.balance(), Currency.COP))
+                .build();
 
-  @Override
-  @Transactional(readOnly = true)
-  public List<Account> findAll() {
-    return this.accountRepository.findAll();
-  }
+        return this.accountRepository.save(account);
+    }
 
-  @Override
-  @Transactional(readOnly = true)
-  public Account findById(Long id) {
-    return accountRepository.findById(id).orElseThrow(() -> new AccountNotFoundException(id));
-  }
+    @Override
+    @Transactional(readOnly = true)
+    public List<Account> findAll() {
+        return this.accountRepository.findAll();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Account findById(Long id) {
+        return accountRepository.findById(id).orElseThrow(() -> new AccountNotFoundException(id));
+    }
 }

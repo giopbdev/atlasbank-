@@ -1,6 +1,8 @@
 package com.atlas.bank.domain.model.customer;
 
 import com.atlas.bank.domain.model.shared.Email;
+import com.atlas.bank.domain.model.transaction.Transaction;
+
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
